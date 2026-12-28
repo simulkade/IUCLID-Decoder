@@ -690,6 +690,8 @@ def convert_units_given_unit_dicts(df: pd.DataFrame, value_col: str, unit_col: s
     col_lower = value_col + "_lowervalue"
     col_upper = value_col + "_uppervalue"
     if col_lower in df.columns: # Check if the DataFrame contains lower and upper value columns
+        df[col_lower] = df[col_lower].astype(str)
+        df[col_upper] = df[col_upper].astype(str)
         for idx, row in df.iterrows():
             unit_list, val_list_lower, val_list_upper = lower_upper_function(unit_col, col_lower, col_upper, row)
             # Convert values using the provided conversion factors
@@ -710,13 +712,12 @@ def convert_units_given_unit_dicts(df: pd.DataFrame, value_col: str, unit_col: s
                             log.warn("Converting this value would lead to overflow. Therefore, the conversion was not executed!", value=val_list_upper[index], unit=unit)
                     unit_list[index] = unit_to_new_unit[unit] # Update the unit to the new unit name
             # Update the DataFrame with the converted values and units
-            df[col_lower] = df[col_lower].astype(str)
-            df[col_upper] = df[col_upper].astype(str)
             df.at[idx, col_lower] = ', '.join(map(str, val_list_lower))
             df.at[idx, col_upper] = ', '.join(map(str, val_list_upper))
             df.at[idx, unit_col] = ', '.join(unit_list)
     else: # If the DataFrame contains only one value column
         val_col = value_col + "_value"
+        df[val_col] = df[val_col].astype(str)
         for idx, row in df.iterrows():
             value_list, unit_list = value_function(unit_col, val_col, row)
             # Convert values using the provided conversion factors
@@ -730,7 +731,6 @@ def convert_units_given_unit_dicts(df: pd.DataFrame, value_col: str, unit_col: s
                         log.warn("Converting this value would lead to overflow. Therefore, the conversion was not executed!", value=value_list[index], unit=unit)
                     unit_list[index] = unit_to_new_unit[unit] # Update the unit to the new unit name
             # Update the DataFrame with the converted values and units
-            df[val_col] = df[val_col].astype(str)
             df.at[idx, val_col] = ', '.join(map(str, value_list))
             df.at[idx, unit_col] = ', '.join(unit_list)
     return df
@@ -757,6 +757,8 @@ def convert_units(df: pd.DataFrame) -> pd.DataFrame:
             value_lower = value_col + "_lowervalue"
             value_upper = value_col + "_uppervalue"
             if value_lower in df.columns:
+                df[value_lower] = df[value_lower].astype(str)
+                df[value_upper] = df[value_upper].astype(str)
                 for idx, row in df.iterrows():
                     unit_list, val_list_lower, val_list_upper = lower_upper_function(unit_col, value_lower, value_upper, row)
                     for index, unit in enumerate(unit_list):
@@ -777,8 +779,6 @@ def convert_units(df: pd.DataFrame) -> pd.DataFrame:
                                 unit_list[index] = 'log Pow'     
                             elif unit == "Kp":
                                 unit_list[index] = 'log Kp'
-                    df[value_lower] = df[value_lower].astype(str)
-                    df[value_upper] = df[value_upper].astype(str)
                     df.at[idx, value_lower] = ', '.join(map(str, val_list_lower))
                     df.at[idx, value_upper] = ', '.join(map(str, val_list_upper))
                     df.at[idx, unit_col] = ', '.join(unit_list)
@@ -788,6 +788,8 @@ def convert_units(df: pd.DataFrame) -> pd.DataFrame:
             temperature_lower = value_col + "_lowervalue"
             temperature_upper = value_col + "_uppervalue"
             if temperature_lower in df.columns:
+                df[temperature_lower] = df[temperature_lower].astype(str)
+                df[temperature_upper] = df[temperature_upper].astype(str)
                 for idx, row in df.iterrows():
                     unit_list, val_list_lower, val_list_upper = lower_upper_function(unit_col, temperature_lower, temperature_upper, row)
                     for index, unit in enumerate(unit_list):
@@ -798,13 +800,12 @@ def convert_units(df: pd.DataFrame) -> pd.DataFrame:
                             val_list_lower[index] = (val_list_lower[index] - 32) * 5/9
                             val_list_upper[index] = (val_list_upper[index] - 32) * 5/9
                         unit_list[index] = '°C'
-                    df[temperature_lower] = df[temperature_lower].astype(str)
-                    df[temperature_upper] = df[temperature_upper].astype(str)
                     df.at[idx, temperature_lower] = ', '.join(map(str, val_list_lower))
                     df.at[idx, temperature_upper] = ', '.join(map(str, val_list_upper))
                     df.at[idx, unit_col] = ', '.join(unit_list)
             else:
                 temperature_col = value_col + "_value"
+                df[temperature_col] = df[temperature_col].astype(str)
                 for idx, row in df.iterrows():
                     value_list, unit_list = value_function(unit_col, temperature_col, row)
                     for index, unit  in enumerate(unit_list):
@@ -813,7 +814,6 @@ def convert_units(df: pd.DataFrame) -> pd.DataFrame:
                         elif unit == "°F":
                             value_list[index] = round((value_list[index] - 32) * 5/9, 2)
                         unit_list[index] = '°C'
-                    df[temperature_col] = df[temperature_col].astype(str)
                     df.at[idx, temperature_col] = ', '.join(map(str, value_list))
                     df.at[idx, unit_col] = ', '.join(unit_list)
         
@@ -821,6 +821,8 @@ def convert_units(df: pd.DataFrame) -> pd.DataFrame:
         elif unit_col == "henrys_law_constant_h_h_unit":
             lower_value = "henrys_law_constant_h_h_lowervalue"
             upper_value = "henrys_law_constant_h_h_uppervalue"
+            df[lower_value] = df[lower_value].astype(str)
+            df[upper_value] = df[upper_value].astype(str)
             for idx, row in df.iterrows():
                 unit_list, val_list_lower, val_list_upper = lower_upper_function(unit_col, lower_value, upper_value, row)
                 temp_unit = row["henrys_law_constant_h_temp_unit"]
@@ -850,8 +852,6 @@ def convert_units(df: pd.DataFrame) -> pd.DataFrame:
                             val_list_lower[index] = np.log10(val_list_lower[index] * 101325 /(temp_val + 273.15)/ 8.314)
                             val_list_upper[index] = np.log10(val_list_upper[index] * 101325 /(temp_val + 273.15)/ 8.314)
                             unit_list[index] = 'log10 [-]'
-                df[lower_value] = df[lower_value].astype(str)
-                df[upper_value] = df[upper_value].astype(str)
                 df.at[idx, lower_value] = ', '.join(map(str, val_list_lower))
                 df.at[idx, upper_value] = ', '.join(map(str, val_list_upper))
                 df.at[idx, unit_col] = ', '.join(unit_list)
